@@ -4,7 +4,7 @@ title: "MAE4300: Hollistic Analysis of BOEING accidents"
 order: 8
 description: Class Final Essay
 technologies: [Research]
-image: /assets/images/boeing.JPG
+image: /assets/images/boeing.jpg
 ---
 
 On October 29, 2018, Lion Air Flight 610 crashed into the Java Sea shortly after takeoff from Jakarta, killing all 189 people on board. On March 10, 2019, Ethiopian Airlines Flight 302 crashed shortly after takeoff from Addis Ababa, killing all 157 people on board. Both planes were brand new BOEING 737 MAX airplanes, and investigations proved that both crashes showed similar behavioral patterns and malfunctions.
