@@ -1,7 +1,7 @@
 ---
 layout: project
 title: "MAE4300: Hollistic Analysis of BOEING accidents"
-order: 8
+order: 9
 description: Class Final Essay
 technologies: [Research]
 image: /assets/images/boeing.jpg

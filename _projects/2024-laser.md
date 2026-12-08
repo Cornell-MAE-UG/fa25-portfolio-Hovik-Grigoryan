@@ -1,7 +1,7 @@
 ---
 layout: project
 title: N2 Pulse Laser
-order: 5
+order: 6
 description: Class project 
 technologies: [Circuits, Soldering]
 image: /assets/images/laser.PNG

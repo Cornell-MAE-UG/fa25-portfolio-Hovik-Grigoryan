@@ -1,7 +1,7 @@
 ---
 layout: project
 title: Engineering Materials - Torque Wrench Model
-order: 3
+order: 4
 description: Class project 
 technologies: [Fusion 360, ANSYS Workbench]
 image: /assets/images/render_2.png

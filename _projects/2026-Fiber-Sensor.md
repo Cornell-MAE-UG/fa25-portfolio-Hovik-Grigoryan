@@ -1,7 +1,7 @@
 ---
 layout: project
 title: Aerospace Adversary Lab Project - Fiber Optic Sensor
-order: 1
+order: 2
 description: Fiber Optic Based Laser Position Sensing System
 technologies: [Fusion 360, MATLAB, 3D Printing]
 image: /assets/images/fiber1.JPG
