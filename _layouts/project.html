@@ -6,8 +6,7 @@ layout: default
 {% assign prev_i = idx | minus: 1 %}{% assign next_i = idx | plus: 1 %}
 
 <section class="project-hero">
-  <div class="project-hero-bg" style="background-image: url('{{ page.image | relative_url }}');" aria-hidden="true"></div>
-  <div class="container project-hero-inner reveal">
+  <div class="container project-hero-inner">
     <a href="{{ "/projects/" | relative_url }}" class="back-arrow">
       <i class="bi bi-arrow-left-circle-fill"></i> Back to Projects
     </a>
@@ -30,7 +29,7 @@ layout: default
 
 <div class="container project-layout">
   <aside class="toc" id="toc" aria-label="Sections"></aside>
-  <article class="glass-panel project-body reveal">
+  <article class="glass-panel project-body">
     {{ content }}
 
     <p class="tech-line"><strong>Technologies Used</strong>: {{ page.technologies | join: ", " }}</p>

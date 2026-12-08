@@ -8,7 +8,7 @@ permalink: /projects/
   <div class="project-gallery">
     {% assign sorted_projects = site.projects | sort: "order" %}
     {% for project in sorted_projects %}
-      <div class="gallery-item reveal" style="--delay: {{ forloop.index0 | times: 60 }}ms">
+      <div class="gallery-item">
         <a href="{{ project.url | relative_url }}" class="card-link">
           <div class="card-media reticle">
             <img src="{{ project.image | relative_url }}" alt="{{ project.title }}" loading="lazy" />

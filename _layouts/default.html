@@ -54,14 +54,14 @@
   <main class="site-main">
     {% if page.url == '/' %}
     <section class="home-hero container">
-      <div class="hero-copy reveal">
+      <div class="hero-copy">
         <h1 class="hero-title">{{ site.title }}</h1>
         <div class="hero-actions">
           <a class="btn-glow" href="{{ "/projects/" | relative_url }}"><i class="bi bi-rocket-takeoff"></i> Projects</a>
           <a class="btn-ghost" href="{{ "/cv/" | relative_url }}"><i class="bi bi-file-earmark-text"></i> CV</a>
         </div>
       </div>
-      <figure class="roman-hero reveal" id="roman-hero">
+      <figure class="roman-hero" id="roman-hero">
         <div class="roman-glow" aria-hidden="true"></div>
         <div class="roman-frame reticle">
           <img src="{{ "/assets/images/roman-telescope.png" | relative_url }}" alt="NASA's Nancy Grace Roman Space Telescope" class="roman-img" onerror="document.getElementById('roman-hero').classList.add('missing')">
@@ -76,7 +76,7 @@
       {{ content }}
     {% else %}
       <div class="container content-shell">
-        <div class="glass-panel page-body reveal">
+        <div class="glass-panel page-body">
           {{ content }}
         </div>
       </div>

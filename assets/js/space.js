@@ -1,79 +1,88 @@
-/* Space theme interactions: starfield, scroll effects, reveal, card tilt,
+/* Space theme interactions: starfield, scroll effects, card tilt,
    section headings + table of contents, image lightbox. No dependencies. */
 (function () {
   document.documentElement.classList.add('js');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- Starfield (3 parallax layers, twinkle, shooting stars) ---------- */
+  /* ---------- Starfield ----------
+     Stars are painted ONCE (and again only on resize). Motion comes from cheap
+     compositor-only effects: a CSS transform for mouse parallax, a few CSS
+     twinkling stars, and an occasional CSS shooting star. Nothing redraws per frame. */
+  var bg = document.querySelector('.space-bg');
   var canvas = document.getElementById('starfield');
   if (canvas && canvas.getContext) {
-    var ctx = canvas.getContext('2d'), stars = [], meteors = [], w, h, dpr;
-    var mouseX = 0, mouseY = 0, tx = 0, ty = 0, scrollY = window.scrollY;
+    var ctx = canvas.getContext('2d');
     var palette = ['255,255,255', '200,215,255', '170,240,230', '255,225,200'];
-    function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = canvas.clientWidth; h = canvas.clientHeight;
-      canvas.width = w * dpr; canvas.height = h * dpr;
+    var paint = function () {
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      var w = canvas.clientWidth, h = canvas.clientHeight;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var n = Math.round(w * h / 2600);
-      stars = [];
+      var n = Math.min(Math.round(w * h / 2600), 700);
       for (var i = 0; i < n; i++) {
-        var z = Math.random();
-        stars.push({ x: Math.random() * w, y: Math.random() * h, z: z,
-          r: z * 1.3 + 0.25, a: 0.35 + z * 0.6, tw: Math.random() * Math.PI * 2,
-          ts: 0.005 + Math.random() * 0.02, c: palette[(Math.random() * palette.length) | 0] });
+        var z = Math.random(), x = Math.random() * w, y = Math.random() * h, r = z * 1.3 + 0.25;
+        var c = palette[(Math.random() * palette.length) | 0], a = 0.3 + z * 0.6;
+        if (r > 1.35) { ctx.beginPath(); ctx.arc(x, y, r * 3.5, 0, 6.283); ctx.fillStyle = 'rgba(' + c + ',' + (a * 0.08) + ')'; ctx.fill(); }
+        ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fillStyle = 'rgba(' + c + ',' + a + ')'; ctx.fill();
       }
-    }
-    function draw() {
-      ctx.clearRect(0, 0, w, h);
-      tx += (mouseX - tx) * 0.04; ty += (mouseY - ty) * 0.04;
-      for (var i = 0; i < stars.length; i++) {
-        var s = stars[i];
-        s.tw += s.ts;
-        var px = s.x + tx * s.z * 18;
-        var py = ((s.y - scrollY * s.z * 0.25 + ty * s.z * 18) % h + h) % h;
-        var a = s.a * (0.65 + 0.35 * Math.sin(s.tw));
-        ctx.beginPath(); ctx.arc(px, py, s.r, 0, 6.283);
-        ctx.fillStyle = 'rgba(' + s.c + ',' + a + ')'; ctx.fill();
-        if (s.r > 1.35) { // diffraction glow on the brightest stars
-          ctx.beginPath(); ctx.arc(px, py, s.r * 3.5, 0, 6.283);
-          ctx.fillStyle = 'rgba(' + s.c + ',' + a * 0.08 + ')'; ctx.fill();
-        }
-      }
-      if (!reduce && Math.random() < 0.004 && meteors.length < 2) {
-        meteors.push({ x: Math.random() * w * 0.8 + w * 0.2, y: Math.random() * h * 0.4, vx: -(6 + Math.random() * 5), vy: 2.5 + Math.random() * 2, life: 1 });
-      }
-      for (var j = meteors.length - 1; j >= 0; j--) {
-        var m = meteors[j];
-        var g = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 12, m.y - m.vy * 12);
-        g.addColorStop(0, 'rgba(255,255,255,' + m.life + ')'); g.addColorStop(1, 'rgba(94,234,212,0)');
-        ctx.strokeStyle = g; ctx.lineWidth = 1.4; ctx.beginPath();
-        ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.vx * 12, m.y - m.vy * 12); ctx.stroke();
-        m.x += m.vx; m.y += m.vy; m.life -= 0.012;
-        if (m.life <= 0) meteors.splice(j, 1);
-      }
-      if (!reduce) raf = requestAnimationFrame(draw);
-    }
-    var raf;
-    resize(); draw();
-    window.addEventListener('resize', function () { resize(); if (reduce) draw(); });
-    window.addEventListener('mousemove', function (e) { mouseX = e.clientX / w - 0.5; mouseY = e.clientY / h - 0.5; }, { passive: true });
-    document.addEventListener('visibilitychange', function () {
-      if (reduce) return;
-      if (document.hidden) cancelAnimationFrame(raf); else raf = requestAnimationFrame(draw);
+    };
+    paint();
+    var lastW = window.innerWidth, rt;
+    window.addEventListener('resize', function () {
+      clearTimeout(rt);
+      rt = setTimeout(function () { if (Math.abs(window.innerWidth - lastW) > 40) { lastW = window.innerWidth; paint(); } }, 250);
     });
+
+    if (!reduce && bg) {
+      // twinkling stars (opacity animation only)
+      for (var t = 0; t < 28; t++) {
+        var s = document.createElement('span'); s.className = 'twinkle';
+        s.style.left = (Math.random() * 100) + '%'; s.style.top = (Math.random() * 100) + '%';
+        s.style.setProperty('--t', (2.5 + Math.random() * 4).toFixed(2) + 's');
+        s.style.setProperty('--d', (-Math.random() * 6).toFixed(2) + 's');
+        bg.appendChild(s);
+      }
+      // occasional shooting star
+      var shoot = function () {
+        if (!document.hidden) {
+          var m = document.createElement('span'); m.className = 'meteor';
+          m.style.left = (35 + Math.random() * 60) + '%'; m.style.top = (Math.random() * 40) + '%';
+          m.style.setProperty('--a', (145 + Math.random() * 25).toFixed(0) + 'deg');
+          bg.appendChild(m); setTimeout(function () { m.remove(); }, 1300);
+        }
+        setTimeout(shoot, 6000 + Math.random() * 9000);
+      };
+      setTimeout(shoot, 3000);
+      // mouse parallax: one transform update per frame at most
+      if (window.matchMedia('(hover: hover)').matches) {
+        var px = 0, py = 0, queued = false;
+        window.addEventListener('mousemove', function (e) {
+          px = e.clientX / window.innerWidth - 0.5; py = e.clientY / window.innerHeight - 0.5;
+          if (!queued) { queued = true; requestAnimationFrame(function () {
+            canvas.style.setProperty('--sx', (px * -18).toFixed(1) + 'px');
+            canvas.style.setProperty('--sy', (py * -18).toFixed(1) + 'px');
+            queued = false; }); }
+        }, { passive: true });
+      }
+    }
   }
 
   /* ---------- Header shadow + scroll progress ---------- */
   var header = document.querySelector('.site-header');
   var bar = document.querySelector('.scroll-progress span');
+  var scrollQueued = false;
   function onScroll() {
-    scrollY = window.scrollY;
+    if (scrollQueued) return; scrollQueued = true;
+    requestAnimationFrame(updateScroll);
+  }
+  function updateScroll() {
+    scrollQueued = false;
+    var scrollY = window.scrollY;
     if (header) header.classList.toggle('scrolled', scrollY > 10);
     var max = document.documentElement.scrollHeight - window.innerHeight;
     if (bar) bar.style.setProperty('--p', max > 0 ? Math.min(scrollY / max, 1) : 0);
   }
-  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true }); updateScroll();
 
   /* ---------- Section headings (bold one-line paragraphs) + TOC ---------- */
   var body = document.querySelector('.project-body');
@@ -105,23 +114,19 @@
     } else if (layout) { layout.classList.add('no-toc'); }
   }
 
-  /* ---------- Reveal on scroll ---------- */
-  var reveals = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window && !reduce) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-    }, { threshold: 0.08 });
-    reveals.forEach(function (el) { io.observe(el); });
-  } else { reveals.forEach(function (el) { el.classList.add('in'); }); }
-
   /* ---------- 3D tilt + glare on project cards ---------- */
   if (!reduce && window.matchMedia('(hover: hover)').matches) {
     document.querySelectorAll('.card-link').forEach(function (card) {
+      var ev = null, q = false;
       card.addEventListener('mousemove', function (e) {
-        var r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        card.style.setProperty('--ry', ((x - 0.5) * 8).toFixed(2) + 'deg');
-        card.style.setProperty('--rx', ((0.5 - y) * 8).toFixed(2) + 'deg');
-        card.style.setProperty('--mx', (x * 100) + '%'); card.style.setProperty('--my', (y * 100) + '%');
+        ev = e; if (q) return; q = true;
+        requestAnimationFrame(function () {
+          q = false;
+          var r = card.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+          card.style.setProperty('--ry', ((x - 0.5) * 8).toFixed(2) + 'deg');
+          card.style.setProperty('--rx', ((0.5 - y) * 8).toFixed(2) + 'deg');
+          card.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+        });
       });
       card.addEventListener('mouseleave', function () { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
     });
@@ -149,9 +154,14 @@
   var hero = document.getElementById('roman-hero');
   if (!hero || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.matchMedia('(hover: hover)').matches) return;
   var frame = hero.querySelector('.roman-frame');
+  var mx = 0, my = 0, q = false;
   window.addEventListener('mousemove', function (e) {
-    var x = e.clientX / window.innerWidth - 0.5, y = e.clientY / window.innerHeight - 0.5;
-    frame.style.setProperty('--ry', (x * 10).toFixed(2) + 'deg');
-    frame.style.setProperty('--rx', (-y * 8).toFixed(2) + 'deg');
+    mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5;
+    if (q) return; q = true;
+    requestAnimationFrame(function () {
+      q = false;
+      frame.style.setProperty('--ry', (mx * 10).toFixed(2) + 'deg');
+      frame.style.setProperty('--rx', (-my * 8).toFixed(2) + 'deg');
+    });
   }, { passive: true });
 })();
