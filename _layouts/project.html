@@ -1,15 +1,59 @@
 ---
 layout: default
 ---
+{% assign sorted_projects = site.projects | sort: "order" %}
+{% for p in sorted_projects %}{% if p.url == page.url %}{% assign idx = forloop.index0 %}{% endif %}{% endfor %}
+{% assign prev_i = idx | minus: 1 %}{% assign next_i = idx | plus: 1 %}
 
-<h1>{{ page.title }}</h1>
+<section class="project-hero">
+  <div class="project-hero-bg" style="background-image: url('{{ page.image | relative_url }}');" aria-hidden="true"></div>
+  <div class="container project-hero-inner reveal">
+    <a href="{{ "/projects/" | relative_url }}" class="back-arrow">
+      <i class="bi bi-arrow-left-circle-fill"></i> Back to Projects
+    </a>
+    <div class="project-hero-grid">
+      <div>
+        <h1 class="project-title">{{ page.title }}</h1>
+        {% if page.technologies %}
+        <ul class="chip-row" aria-label="Technologies Used">
+          {% for t in page.technologies %}<li class="chip">{{ t }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+      <figure class="hero-frame reticle">
+        <img src="{{ page.image | relative_url }}" alt="{{ page.imagealt }}" class="project-image" />
+        <span class="r tl"></span><span class="r tr"></span><span class="r bl"></span><span class="r br"></span>
+      </figure>
+    </div>
+  </div>
+</section>
 
-<p><img src="{{ page.image | relative_url }}" alt="{{ page.imagealt }}" class="project-image" /></p>
+<div class="container project-layout">
+  <aside class="toc" id="toc" aria-label="Sections"></aside>
+  <article class="glass-panel project-body reveal">
+    {{ content }}
 
-{{ content }}
+    <p class="tech-line"><strong>Technologies Used</strong>: {{ page.technologies | join: ", " }}</p>
 
-<p><strong>Technologies Used</strong>: {{ page.technologies | join: ", " }}</p>
+    <a href={{ "/projects/" | relative_url }} class="back-arrow">
+        <i class="bi bi-arrow-left-circle-fill"></i> Back to Projects
+    </a>
+  </article>
+</div>
 
-<a href={{ "/projects/" | relative_url }} class="back-arrow">
-    <i class="bi bi-arrow-left-circle-fill"></i> Back to Projects
-</a>
+<nav class="container project-pager" aria-label="More projects">
+  {% if idx > 0 %}{% assign pp = sorted_projects[prev_i] %}
+  <a class="pager-card prev" href="{{ pp.url | relative_url }}">
+    <i class="bi bi-arrow-left"></i>
+    <img src="{{ pp.image | relative_url }}" alt="" loading="lazy">
+    <span>{{ pp.title }}</span>
+  </a>
+  {% else %}<span></span>{% endif %}
+  {% if next_i < sorted_projects.size %}{% assign np = sorted_projects[next_i] %}
+  <a class="pager-card next" href="{{ np.url | relative_url }}">
+    <span>{{ np.title }}</span>
+    <img src="{{ np.image | relative_url }}" alt="" loading="lazy">
+    <i class="bi bi-arrow-right"></i>
+  </a>
+  {% endif %}
+</nav>
