@@ -74,3 +74,20 @@
   .project-body .lab-code pre { font-size:.84rem; padding:1rem; }
   .project-body .katex-display { padding:1rem .8rem; } .project-body .katex-display > .katex { font-size:1.08em; }
 }
+
+/* fiber optic sensor */
+.fs-panel { display:grid; grid-template-columns:minmax(0,330px) minmax(0,1fr); gap:1.8rem; align-items:center; }
+.fs-panel .fea-tiles { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.fea svg#fs-cam { display:block; width:100%; height:auto; background:#05070e; border-radius:10px; }
+#fs-cam text { font:500 12px var(--font-body); fill:#8a96b5; } #fs-cam text.on { fill:#fff; }
+#fs-cam g { cursor:pointer; outline:none; } #fs-cam .pick { fill:transparent; } #fs-cam g:hover .pick { fill:#141c36; } #fs-cam g:focus-visible .pick { stroke:var(--accent); stroke-width:2; }
+.fs-tags { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:1; }
+.fs-tags span { position:absolute; left:0; top:0; opacity:0; padding:.1rem .5rem; border-radius:6px; background:rgba(11,16,32,.88); border:1px solid var(--c,var(--line-strong)); font:500 .8rem/1.5 var(--font-body); color:#fff; white-space:nowrap; }
+.w3-side { z-index:2; }
+.fs-real { display:grid; grid-template-columns:minmax(0,300px) minmax(0,1fr); gap:1.8rem; align-items:center; margin:1.2rem 0 1.6rem; }
+.fs-real video { width:100%; border-radius:12px; border:1px solid var(--line-strong); }
+.fs-photos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin-top:1rem; }
+.project-body .fs-photos img { display:block; width:100%; aspect-ratio:3/4; object-fit:cover; margin:0; }
+.fs-shot { margin:1.4rem 0; } .project-body .fs-shot img { width:100%; margin:0; } .fs-shot figcaption { margin-top:.6rem; font-size:.9rem; color:var(--muted); }
+.fs-more summary { cursor:pointer; min-height:44px; display:flex; align-items:center; color:var(--accent); font-weight:500; }
+@media (max-width:700px) { .fs-tags span { font-size:.68rem; padding:.05rem .35rem; } .fs-panel, .fs-real { grid-template-columns:minmax(0,1fr); } .fs-real video { max-width:320px; margin:0 auto; display:block; } }
