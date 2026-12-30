@@ -1,0 +1,76 @@
+/* Wind turbine and coffee heater pages: equations, code blocks, figures and controls.
+   Loaded after fea-wing.css, which holds the shared cards, charts and 3D viewer styles. */
+
+/* key figures at the top of a page */
+.lab-facts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; margin:1.6rem 0 2rem; padding:1.1rem 1.3rem; border:1px solid var(--line-strong); border-radius:14px; background:#0b1020; }
+.lab-facts div { font-size:.88rem; line-height:1.4; color:var(--muted); }
+.lab-facts b { display:block; font:600 1.65rem/1.25 var(--font-head); color:var(--heading); }
+.lab-facts small { font-size:.9rem; font-weight:500; color:var(--muted); }
+
+/* sliders */
+.lab-sliders { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem 2rem; }
+.lab-sliders label { display:block; font-size:.92rem; line-height:1.4; color:var(--muted); }
+.lab-sliders label > span { display:flex; justify-content:space-between; align-items:baseline; gap:.6rem; }
+.lab-sliders output { font:600 1.15rem var(--font-head); color:var(--heading); white-space:nowrap; }
+.lab-sliders .big output { font-size:2rem; }
+.lab-sliders small { font-size:.9rem; font-weight:500; color:var(--muted); }
+.fea input[type=range] { width:100%; height:44px; margin:0; accent-color:var(--accent); cursor:pointer; }
+.fea-tabs { margin-top:.4rem; }
+.fea-tiles + .fea-status { margin-top:1rem !important; }
+.w3-legend[hidden] { display:none; }
+.fea svg .hot.line { stroke:#ff9457; } .fea svg .hot.now { stroke:#ff9457; }
+.fea svg .pole { fill:none; stroke:var(--accent); stroke-width:3; stroke-linecap:round; } .fea svg .pole.old { stroke:var(--ref); stroke-width:2; }
+
+/* equations: long ones scroll inside their own box instead of widening the page */
+.project-body .katex { font-size:1.12em; color:var(--heading); }
+.project-body .katex-display { margin:1.4rem 0; padding:1.15rem 1.2rem; overflow-x:auto; overflow-y:hidden; background:#0b1020; border:1px solid var(--line); border-radius:12px; }
+.project-body .katex-display > .katex { font-size:1.22em; }
+
+/* code: a titled frame around the highlighted block */
+.lab-code { margin:1.5rem 0; border:1px solid var(--line-strong); border-radius:14px; overflow:hidden; background:#060a16; }
+.lab-code > header { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.45rem .6rem .45rem 1.2rem; background:#10182f; border-bottom:1px solid var(--line); font:500 .92rem var(--font-mono); color:var(--heading); }
+.lab-code button { min-height:36px; padding:.2rem .9rem; border-radius:8px; border:1px solid var(--line-strong); background:transparent; color:var(--text); font:500 .85rem var(--font-body); cursor:pointer; }
+.lab-code button:hover { border-color:var(--accent); color:var(--accent); }
+.lab-code .highlighter-rouge, .lab-code .highlight { margin:0; background:none; }
+.project-body .lab-code pre { margin:0; border:0; border-radius:0; background:none; padding:1.2rem 1.3rem; max-height:620px; font-size:.95rem; line-height:1.7; tab-size:4; }
+.lab-code .highlight .k, .lab-code .highlight .kr { color:#c792ea; }
+.lab-code .highlight .nb, .lab-code .highlight .nf { color:#82aaff; }
+.lab-code .highlight .s, .lab-code .highlight .s1, .lab-code .highlight .s2 { color:#c3e88d; }
+.lab-code .highlight .m, .lab-code .highlight .mi, .lab-code .highlight .mf, .lab-code .highlight .mh { color:#f9a66c; }
+.lab-code .highlight .c, .lab-code .highlight .c1, .lab-code .highlight .cm { color:#8390b0; font-style:italic; }
+.lab-code .highlight .p, .lab-code .highlight .o { color:#89ddff; }
+.lab-code .highlight .n, .lab-code .highlight .nv { color:#dbe4f7; }
+.lab-code .highlight .err { color:inherit; background:none; }
+
+/* tall pictures sit side by side at one height, so none runs off the screen */
+.lab-pair { display:flex; flex-wrap:wrap; justify-content:center; gap:1rem; margin:1rem 0 1.4rem; }
+.lab-pair figure { margin:0; text-align:center; font-size:.88rem; color:var(--muted); max-width:100%; }
+.project-body .lab-pair img { display:block; height:min(420px,60vh); width:auto; max-width:100%; object-fit:contain; margin:0 auto .5rem; }
+
+/* block diagram */
+.lab-diagram { overflow-x:auto; margin:1.4rem 0; padding:1rem; background:#0b1020; border:1px solid var(--line); border-radius:12px; }
+.lab-diagram svg { display:block; min-width:700px; width:100%; height:auto; }
+.lab-diagram text { font:500 15px var(--font-body); fill:var(--heading); text-anchor:middle; }
+.lab-diagram .sig { font-style:italic; fill:var(--accent); } .lab-diagram .cap { font-size:13px; font-weight:400; fill:var(--muted); }
+.lab-diagram .box { fill:#141c36; stroke:var(--line-strong); stroke-width:1.5; }
+.lab-diagram .wire { fill:none; stroke:#9fb0d6; stroke-width:1.75; marker-end:url(#arrow); }
+
+/* coffee heater */
+.project-body:has(#ch-lab) { font-size:1.16rem; line-height:1.8; }
+.project-body:has(#ch-lab) > p:first-child { font-size:1.28rem; }
+.project-body:has(#ch-lab) .section-title { font-size:1.6rem; }
+.project-body:has(#ch-lab) table { font-size:1.02rem; }
+.ch-top { display:grid; grid-template-columns:250px minmax(0,1fr); gap:1.6rem; align-items:center; }
+.ch-top .lab-sliders { grid-template-columns:minmax(0,1fr); gap:.1rem; }
+.fea-card .mug { width:100%; max-width:250px; margin:0 auto; }
+.mug text { text-anchor:middle; } .fea svg.mug .t { font:700 22px var(--font-head); fill:#fff; } .fea svg.mug .u { font-size:14px; fill:var(--text); }
+.ch-play { display:flex; align-items:center; gap:1rem; margin-top:.8rem; }
+.ch-play button { flex:none; min-height:44px; padding:.45rem 1.2rem; border-radius:999px; border:1px solid var(--accent); background:transparent; color:var(--heading); font:500 .95rem var(--font-body); cursor:pointer; }
+
+@media (max-width:700px) {
+  .lab-facts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .lab-sliders, .ch-top { grid-template-columns:minmax(0,1fr); }
+  .project-body:has(#ch-lab) { font-size:1.08rem; }
+  .project-body .lab-code pre { font-size:.84rem; padding:1rem; }
+  .project-body .katex-display { padding:1rem .8rem; } .project-body .katex-display > .katex { font-size:1.08em; }
+}

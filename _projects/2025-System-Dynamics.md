@@ -3,42 +3,188 @@ layout: project
 title: System Dynamics - Coffee Heater 
 order: 5
 description: PID control system that heats up coffee
-technologies: [MATLAB, System Dynamics]
+technologies: [MATLAB, System Dynamics, PID control, Laplace transforms, ode45]
 image: /assets/images/coffee-heater-plate.jpg
+imagealt: A coffee mug on a heating plate
 ---
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" integrity="sha384-5TcZemv2l/9On385z///+d7MSYlvIEw9FuZTIdZ14vJLqWphw7e7ZPuOiCHJcFCP" crossorigin="anonymous">
+<link rel="stylesheet" href="{{ '/assets/css/fea-wing.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/lab-pages.css' | relative_url }}">
 
-As a final project for my system dynamics course, my teammates and I were assigned the task of creating, characterizing and analyzing a dynamic system. 
-We decided to construct a coffee heater. Assuming that we have cold coffee, which has the same temperature as the air, given a reference input (the final desired temperature of the coffee), the coffee plate heats up in a PID control system. 
+For my system dynamics final project, my teammates and I modeled a heating plate that brings a cup of cold coffee to a chosen temperature and holds it there. We derived the plant from an energy balance, closed the loop with a PID controller, and simulated it in MATLAB to choose the gains.
 
-<img src="{{ 'assets/images/cofee-heater.PNG' | relative_url }}" alt="Coffee Heater" width="552">
+<div class="lab-facts">
+  <div><b>144 <small>s</small></b>Time to reach 65 °C from 20 °C</div>
+  <div><b>487.5 <small>s</small></b>Settling time, within ±2%</div>
+  <div><b>7.9 <small>°C</small></b>Overshoot</div>
+  <div><b>360 <small>°C</small></b>Peak plate command</div>
+</div>
 
-We evaluated all the relevant equations which relate the various terms of the system with each other. 
-Thus, the open-loop system has the following characteristic equation: 
+**Tune the Controller**
 
-<img src="{{ 'assets/images/open-loop-eqn.PNG' | relative_url }}" alt="Block Diagram" width="552">
+These are our equations solved live in your browser. Move a gain and the response redraws. The gray curves stay on our final design, so you can see what each change costs.
 
-Evaluating the Laplace transforms of all time-dependent variables, we derived a final transfer function equation. 
+<div class="fea" id="ch-lab">
+  <div class="fea-card">
+    <div class="ch-top">
+      <div>
+        <svg class="mug" viewBox="0 0 240 230" role="img" aria-label="Coffee mug on the heating plate at the selected time">
+          <defs><radialGradient id="ch-glow"><stop offset="0" stop-color="#ff6a30"/><stop offset="1" stop-color="#ff6a30" stop-opacity="0"/></radialGradient></defs>
+          <g id="mug-steam" fill="none" stroke="#dbe4f7" stroke-width="4" stroke-linecap="round" opacity="0"><path d="M84 44q-10-11 0-21t0-19"/><path d="M110 44q-10-11 0-21t0-19"/><path d="M136 44q-10-11 0-21t0-19"/></g>
+          <ellipse id="mug-glow" cx="110" cy="180" rx="118" ry="34" fill="url(#ch-glow)" opacity="0"/>
+          <path d="M166 82h14a24 24 0 0 1 0 60h-16" fill="none" stroke="#e8edf9" stroke-width="11"/>
+          <path d="M52 56h116v88a24 24 0 0 1-24 24H76a24 24 0 0 1-24-24z" fill="#e8edf9"/>
+          <path id="mug-coffee" d="M61 70h98v72a17 17 0 0 1-17 17H78a17 17 0 0 1-17-17z" fill="#402a1e"/>
+          <text class="t" id="mug-t" x="110" y="122">20 °C</text>
+          <rect id="mug-plate" x="28" y="172" width="164" height="13" rx="6.5" fill="#3a425c"/>
+          <text class="u" id="mug-u" x="110" y="205">Plate</text><text class="u" id="mug-time" x="110" y="225">t = 0 s</text>
+        </svg>
+      </div>
+      <div class="lab-sliders">
+        <label><span>Proportional gain, Kp <output id="ch-kp-out">8.0</output></span><input type="range" id="ch-kp" min="0.5" max="20" step="0.5" value="8"></label>
+        <label><span>Integral gain, Ki (1/s) <output id="ch-ki-out">0.0090</output></span><input type="range" id="ch-ki" min="0" max="0.03" step="0.0005" value="0.009"></label>
+        <label><span>Derivative gain, Kd (s) <output id="ch-kd-out">0.0</output></span><input type="range" id="ch-kd" min="0" max="5" step="0.1" value="0"></label>
+        <label><span>Target temperature <output id="ch-ref-out">65 °C</output></span><input type="range" id="ch-ref" min="40" max="85" step="1" value="65"></label>
+        <label><span>Plate temperature limit <output id="ch-cap-out">None</output></span><input type="range" id="ch-cap" min="100" max="400" step="10" value="400"></label>
+      </div>
+    </div>
+    <div class="fea-tabs" role="group" aria-label="Example settings">
+      <button type="button" data-kp="8" data-ki="0.009" data-kd="0" data-cap="400" aria-pressed="true">Our design (PI)</button>
+      <button type="button" data-kp="8" data-ki="0" data-kd="0" data-cap="400" aria-pressed="false">P only</button>
+      <button type="button" data-kp="8" data-ki="0.009" data-kd="1" data-cap="400" aria-pressed="false">Full PID</button>
+      <button type="button" data-kp="8" data-ki="0.002" data-kd="0" data-cap="400" aria-pressed="false">Gentle integral</button>
+      <button type="button" data-kp="8" data-ki="0.009" data-kd="0" data-cap="200" aria-pressed="false">200 °C plate limit</button>
+    </div>
+    <div class="fea-tiles">
+      <div><b id="ch-rise">144 <small>s</small></b>First reaches the target</div>
+      <div><b id="ch-settle">486 <small>s</small></b>Settling time, ±2%</div>
+      <div><b id="ch-over">7.9 <small>°C</small></b>Overshoot</div>
+      <div><b id="ch-peak">360 <small>°C</small></b>Peak plate temperature</div>
+    </div>
+    <p class="fea-status" id="ch-status"><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Settles within ±2% of the target, after overshooting by 7.9 °C.</span></p>
+  </div>
+  <div class="fea-card" style="margin-top:1rem">
+    <h4>Coffee temperature</h4>
+    <p class="sub">°C. The dashed line is the target and the band around it is ±2%.</p>
+    <div class="fea-plot" id="ch-temp"></div>
+    <div class="ch-play"><button type="button" id="ch-play"><i class="bi bi-play-fill"></i> Play</button><input type="range" id="ch-time" min="0" max="1000" step="1" value="144" aria-label="Time in seconds"></div>
+  </div>
+  <div class="fea-grid">
+    <div class="fea-card"><h4>Plate temperature</h4><p class="sub">The control effort, °C.</p><div class="fea-plot" id="ch-plate"></div></div>
+    <div class="fea-card"><h4>Closed-loop poles</h4><p class="sub" id="ch-poles-sub">Damping ratio ζ = 0.63.</p><div class="fea-plot" id="ch-poles"></div></div>
+  </div>
+</div>
 
-<img src="{{ 'assets/images/eqn.PNG' | relative_url }}" alt="Block Diagram" width="552">
+**Plant Model**
 
-Given all the various disturbances in the system, our PID control parameters, and the system structure, as well as the equations, we simplified the system into a block diagram, with the Laplace transforms of all the time-dependent variables. 
+We treat the coffee as one lump at a uniform temperature $$T(t)$$. Heat enters from the plate through the bottom of the cup and leaves to the room through the walls. The energy balance is
 
-<img src="{{ 'assets/images/block_diagram.PNG' | relative_url }}" alt="Block Diagram" width="552">
+$$
+C\,\frac{dT}{dt} = G_{bot}\,\bigl(T_{plt}-T\bigr) + G_{cup}\,\bigl(T_{air}-T\bigr)
+$$
 
-Using the block diagram and the equations, we made a MATLAB script to plot how the temperature, error and the control effort (temperature of the hot plate) change in the system, thus evaluating important properties such as rise time, settling time and maximum control effort
+| Symbol | Meaning | Value |
+|---|---|---|
+| $$C$$ | Heat capacity of the coffee | 1000 J/°C |
+| $$G_{bot}$$ | Conductance of the cup bottom | 80 J/(min·°C) = 1.333 W/°C |
+| $$G_{cup}$$ | Conductance of the cup wall | 20 J/(min·°C) = 0.333 W/°C |
+| $$T_{air}$$ | Air and initial coffee temperature | 20 °C |
+| $$T_{ref}$$ | Target temperature | 65 °C |
 
-<img src="{{ 'assets/images/temp-data.PNG' | relative_url }}" alt="Block Diagram" width="275"> <img src="{{ 'assets/images/error-data.PNG' | relative_url }}" alt="Block Diagram" width="275"> 
+**Transfer Functions**
 
-<img src="{{ 'assets/images/control-effort-data.PNG' | relative_url }}" alt="Block Diagram" width="552">
+Taking the Laplace transform and solving for the output $$Y(s)$$ separates the effect of the plate, which we control, from the effect of the room, which acts as a disturbance:
 
-We managed to achieve a rise time of 144 seconds and a settling time of 487.5 seconds, all while keeping the control effort under 375 degrees celsius. 
+$$
+Y(s) = \underbrace{\frac{G_{bot}}{Cs+G_{bot}+G_{cup}}}_{G_1(s)}\,T_{plt}(s) \;+\; \underbrace{\frac{G_{cup}}{Cs+G_{bot}+G_{cup}}}_{G_2(s)}\,T_{air}(s)
+$$
 
-In the team, my main responsibilities were writing the MATLAB script which performs the calculations and creates the plots. In the meantine, I have also helped my teammates with evaluating the relevant equations. 
+The plant is first order. Its time constant and steady-state gain are
 
-<pre> 
-```
-My MATLAB code for the project
+$$
+\tau = \frac{C}{G_{bot}+G_{cup}} = 600\ \text{s}, \qquad G_1(0) = \frac{G_{bot}}{G_{bot}+G_{cup}} = 0.8
+$$
 
+With no feedback, the coffee would need about 40 minutes (four time constants) to settle, and it would only ever reach a weighted average of the plate and air temperatures.
+
+**Controller**
+
+The plate temperature is the control effort $$u(t)$$, computed from the error $$e = T_{ref} - T$$:
+
+$$
+u(t) = K_p\left[\,e(t) + K_i\!\int_0^t\! e\,dt' + K_d\,\bigl(e-e_f\bigr)\right], \qquad \dot e_f = e - e_f
+$$
+
+The state $$e_f$$ is the error passed through a 1 s low-pass filter, so $$e - e_f$$ acts as a filtered derivative with transfer function $$s/(s+1)$$. That gives a realizable controller and a complete loop:
+
+$$
+G_c(s) = K_p\left(1+\frac{K_i}{s}+\frac{K_d\,s}{s+1}\right)
+$$
+
+<div class="lab-diagram">
+<svg viewBox="0 0 980 250" role="img" aria-label="Block diagram: the error between the target and the coffee temperature enters the PID controller, whose output is the plate temperature. The plant converts it to coffee temperature, with the air temperature added as a disturbance, and the result is fed back.">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9fb0d6"/></marker></defs>
+<path class="wire" d="M20 135H92"/><path class="wire" d="M128 135H195"/><path class="wire" d="M425 135H500"/><path class="wire" d="M730 135H802"/><path class="wire" d="M838 135H960"/><path class="wire" d="M820 82V117"/><path class="wire" d="M900 135V225H110V153"/><path class="wire" d="M600 56H705"/>
+<circle class="box" cx="110" cy="135" r="18"/><circle class="box" cx="820" cy="135" r="18"/>
+<rect class="box" x="195" y="101" width="230" height="68" rx="8"/><rect class="box" x="500" y="101" width="230" height="68" rx="8"/><rect class="box" x="705" y="30" width="230" height="52" rx="8"/>
+<text x="310" y="140">Kp (1 + Ki/s + Kd s/(s+1))</text><text x="615" y="140">Gbot / (Cs + Gbot + Gcup)</text><text x="820" y="61">Gcup / (Cs + Gbot + Gcup)</text>
+<text class="cap" x="310" y="190">PID controller</text><text class="cap" x="615" y="190">Plant, G₁(s)</text><text class="cap" x="820" y="19">Disturbance, G₂(s)</text>
+<text class="sig" x="44" y="123">T ref</text><text class="sig" x="160" y="123">E(s)</text><text class="sig" x="460" y="123">T plt</text><text class="sig" x="640" y="46">T air</text><text class="sig" x="930" y="123">Y(s)</text>
+<text x="84" y="127">+</text><text x="128" y="170">−</text><text x="794" y="127">+</text><text x="836" y="111">+</text>
+</svg>
+</div>
+
+**Closed-Loop Poles**
+
+With $$K_d = 0$$, the closed loop is second order:
+
+$$
+C\,s^2 + \bigl(G_{bot}+G_{cup}+G_{bot}K_p\bigr)\,s + G_{bot}K_pK_i = 0
+$$
+
+Matching this to $$s^2 + 2\zeta\omega_n s + \omega_n^2$$ with our gains, $$K_p = 8$$ and $$K_i = 0.009$$, gives
+
+$$
+\omega_n = \sqrt{\frac{G_{bot}K_pK_i}{C}} = 0.0098\ \text{rad/s}, \qquad \zeta = \frac{G_{bot}+G_{cup}+G_{bot}K_p}{2\,C\,\omega_n} = 0.63
+$$
+
+The poles sit at $$s = -0.0062 \pm 0.0076\,j$$. The PI controller also adds a zero at $$s = -K_i$$, which is why the overshoot is larger than the damping ratio alone would suggest.
+
+**Results**
+
+| Quantity | Our PI design |
+|---|---|
+| Gains | $$K_p = 8,\; K_i = 0.009,\; K_d = 0$$ |
+| Time to first reach 65 °C | 144 s |
+| Settling time, ±2% of 65 °C | 487.5 s |
+| Peak coffee temperature | 72.9 °C |
+| Peak plate command, at t = 0 | 360 °C |
+| Plate temperature to hold 65 °C | 76 °C |
+
+These come from the MATLAB simulation. The interactive version solves the same equations with its own integrator and lands within 2 s of them.
+
+**Why PI and Not Full PID**
+
+- **Proportional only leaves a permanent error.** The cup keeps losing heat to the room, so the plate needs a steady offset. With $$K_i = 0$$ the coffee levels off near 57 °C instead of 65 °C.
+- **Integral action removes it.** The integral keeps growing until the plate supplies exactly the lost heat, at the cost of some overshoot.
+- **Derivative action spikes the plate.** The error jumps by 45 °C at the start, so the first command is $$K_p(1+K_d)\cdot 45$$. Setting $$K_d = 1$$ doubles it from 360 to 720 °C, and the plant is too slow for the derivative term to give much back.
+
+PI was the best balance of response time and control effort. The plate command starts at 360 °C, but it falls below 100 °C within about four minutes.
+
+**What the Model Leaves Out**
+
+- **Plate limits:** 360 °C is more than a real mug warmer would reach. The plate limit slider above, which was not in our MATLAB script, shows the effect: with a 200 °C limit the coffee first reaches 65 °C after about 260 s instead of 144 s. It also pauses the integral while the plate is at its limit, so the error does not build up.
+- **Plate dynamics:** the plate is assumed to reach its commanded temperature instantly.
+- **Uniform temperature:** real coffee is warmer near the bottom, and it also loses heat by evaporation.
+
+**MATLAB Code**
+
+The state vector holds the coffee temperature, the integral of the error and the filtered error, and `ode45` integrates all three together.
+
+<div class="lab-code" markdown="1">
+<header><span>coffee_pid.m</span><button type="button">Copy</button></header>
+
+```matlab
 function [t, T, e, u] = coffee_pid(C, Gbot_min, Gcup_min, Kp, Ki, Kd, ...
                                 T_init, Tref, Tair, tf)
 % PID-controlled coffee heater system
@@ -88,7 +234,13 @@ function [t, T, e, u] = coffee_pid(C, Gbot_min, Gcup_min, Kp, Ki, Kd, ...
     u = Kp * ( Ki*I + e + Kd * d_e );
 
 end
+```
+</div>
 
+<div class="lab-code" markdown="1">
+<header><span>run_coffee_heater.m</span><button type="button">Copy</button></header>
+
+```matlab
 clc; clear; close all;
 C     = 1000;     % J/C
 G_bot = 80;      % J/min*C
@@ -132,8 +284,15 @@ grid on;
 xlabel('Time (s)');
 ylabel('Plate Temperature Command u(t) [°C]');
 title('Control Effort (Heater Plate Temperature)');
-
 ```
-</pre>
+</div>
 
-We came to a conclusion that that the PI control is the best option. When the derivative control coefficient is above 0, we end up getting a very large value of the initial control effort (as well as very quick rise and settling times), which is something we are trying to minimize. The PI control, on the other hand, is a good balance between a reasonable settling and rise times, and a reasonable control effort. The initial control effort is not as extreme when the derivative control coefficient is 0, and it drops down below 100 degrees celsius rather quickly. 
+**My Contributions**
+
+- Wrote the MATLAB script that runs the simulation and creates the plots
+- Helped my teammates derive and check the system equations
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js" integrity="sha384-cMkvdD8LoxVzGF/RPUKAcvmm49FQ0oxwDF3BGKtDXcEc+T1b2N+teh/OJfpU0jr6" crossorigin="anonymous" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js" integrity="sha384-hCXGrW6PitJEwbkoStFjeJxv+fSOOQKOPbJxSfM6G5sWZjAyWhXiTIIAmQqnlLlh" crossorigin="anonymous" defer onload="renderMathInElement(document.querySelector('.project-body'))"></script>
+<script src="{{ '/assets/js/plot-kit.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/coffee-heater.js' | relative_url }}" defer></script>
